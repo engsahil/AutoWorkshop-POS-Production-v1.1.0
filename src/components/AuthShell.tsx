@@ -26,7 +26,7 @@ export function AuthShell({
             <h3>{artHeading}</h3>
             <p>{artSub}</p>
             <div className="art-badges">
-              <span>Offline ready</span>
+              <span>Online access</span>
               <span>POS &amp; job cards</span>
               <span>v1.1.0</span>
             </div>

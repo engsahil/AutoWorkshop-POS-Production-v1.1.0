@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { onBump } from '../lib/bus';
+import { OnlineRequiredError, whenOnline } from '../lib/online';
 
 export interface AsyncState<T> {
   data: T | null;
@@ -38,7 +39,11 @@ export function useAsync<T>(loader: () => Promise<T>, deps: unknown[], opts: { l
         }
       })
       .catch((err: unknown) => {
-        if (!cancelled) {
+        if (cancelled) return;
+        if (err instanceof OnlineRequiredError) {
+          // Keep loading and read again once the tab is authorized.
+          void whenOnline().then(() => { if (!cancelled) setTick((t) => t + 1); });
+        } else {
           setError(err instanceof Error ? err.message : 'Unable to load data');
           setLoading(false);
         }

@@ -505,3 +505,20 @@
   .global-search kbd { display: none; }
   .toast-stack { left: 14px; right: 14px; bottom: 14px; max-width: none; }
 }
+
+/* Online authorization gate. Everything else in <body>, including portalled
+   dialogs and print surfaces, is hidden while the tab is not authorized. */
+.online-gate {
+  position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center;
+  padding: 24px; background: var(--cream-100); color: var(--text);
+}
+.online-gate .boot-screen { position: absolute; inset: 0; }
+/* Returning to a tab usually re-authorizes in a few milliseconds; do not flash. */
+.online-gate.is-brief { animation: fadeIn 120ms 300ms both; }
+.online-card { max-width: 400px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
+.online-card svg { color: var(--bronze-500); }
+.online-card h1 { font-size: 20px; }
+.online-card p { color: var(--muted); font-size: 13px; line-height: 1.6; }
+html[data-online] body > *:not(.online-gate) { pointer-events: none !important; }
+html[data-online='locked'] body > *:not(.online-gate) { visibility: hidden !important; }
+@media print { html[data-online] body > *:not(.online-gate) { display: none !important; } }

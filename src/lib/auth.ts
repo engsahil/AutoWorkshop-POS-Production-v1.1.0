@@ -3,7 +3,7 @@
  *
  * SECURITY MODEL (documented, deliberately conservative)
  * ------------------------------------------------------
- * Servixa v1.1.0 is offline-first: accounts live in IndexedDB on this device.
+ * Servixa v1.1.0 keeps accounts in IndexedDB on this device.
  * Passwords are stored as PBKDF2-SHA-256 hashes (per-user random salt, 150,000
  * iterations), never in plaintext, and are excluded from backups and logs.
  * A client-side store cannot protect against someone with full control of the

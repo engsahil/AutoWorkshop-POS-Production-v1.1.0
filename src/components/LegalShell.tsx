@@ -56,7 +56,7 @@ export function LegalShell({ title, kicker, updated, children }: {
           <span className="legal-foot-brand">
             <BrandGlyph size={18} tone="dark" /> {bizName}
           </span>
-          <span>Version {APP_VERSION} · Runs entirely in this browser</span>
+          <span>Version {APP_VERSION} · Records stay in this browser</span>
         </footer>
       </main>
     </div>

@@ -1,36 +1,55 @@
-import { lazy, Suspense, type ReactNode } from 'react';
+import { lazy, Suspense, type ComponentType, type ReactNode } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { ShieldAlert, ArrowLeft } from 'lucide-react';
 import { useApp } from './state/AppContext';
 import { AppLayout } from './components/Shell';
 import type { Permission } from './lib/types';
 import { Link } from 'react-router-dom';
+import { validate, whenOnline } from './lib/online';
 
-const Setup = lazy(() => import('./pages/Setup'));
-const Login = lazy(() => import('./pages/Login'));
-const Dashboard = lazy(() => import('./pages/Dashboard'));
-const POS = lazy(() => import('./pages/POS'));
-const JobCards = lazy(() => import('./pages/JobCards'));
-const Invoices = lazy(() => import('./pages/Invoices'));
-const Shifts = lazy(() => import('./pages/Shifts'));
-const Customers = lazy(() => import('./pages/Customers'));
-const Vehicles = lazy(() => import('./pages/Vehicles'));
-const Inventory = lazy(() => import('./pages/Inventory'));
-const Parts = lazy(() => import('./pages/Parts'));
-const Services = lazy(() => import('./pages/Services'));
-const LaborPage = lazy(() => import('./pages/Labor'));
-const Purchases = lazy(() => import('./pages/Purchases'));
-const Suppliers = lazy(() => import('./pages/Suppliers'));
-const Returns = lazy(() => import('./pages/Returns'));
-const WarrantyPage = lazy(() => import('./pages/Warranty'));
-const Expenses = lazy(() => import('./pages/Expenses'));
-const Staff = lazy(() => import('./pages/Staff'));
-const Reports = lazy(() => import('./pages/Reports'));
-const Analytics = lazy(() => import('./pages/Analytics'));
-const UsersPage = lazy(() => import('./pages/Users'));
-const SettingsPage = lazy(() => import('./pages/Settings'));
-const Help = lazy(() => import('./pages/Help'));
-const Privacy = lazy(() => import('./pages/Privacy'));
+/**
+ * Page modules come from the network, so a load can fail while the connection
+ * is down or after a new release replaced the file. Wait for authorization and
+ * retry; if the file is gone, reload to pick up the current release. A page that
+ * only just loaded is already current, so it reports the error instead of looping.
+ */
+function lazyPage(load: () => Promise<{ default: ComponentType }>) {
+  return lazy(() => load().catch(async () => {
+    await validate();
+    await whenOnline();
+    return load().catch((err: unknown) => {
+      if (performance.now() < 15_000) throw err;
+      window.location.reload();
+      return new Promise<never>(() => undefined);
+    });
+  }));
+}
+
+const Setup = lazyPage(() => import('./pages/Setup'));
+const Login = lazyPage(() => import('./pages/Login'));
+const Dashboard = lazyPage(() => import('./pages/Dashboard'));
+const POS = lazyPage(() => import('./pages/POS'));
+const JobCards = lazyPage(() => import('./pages/JobCards'));
+const Invoices = lazyPage(() => import('./pages/Invoices'));
+const Shifts = lazyPage(() => import('./pages/Shifts'));
+const Customers = lazyPage(() => import('./pages/Customers'));
+const Vehicles = lazyPage(() => import('./pages/Vehicles'));
+const Inventory = lazyPage(() => import('./pages/Inventory'));
+const Parts = lazyPage(() => import('./pages/Parts'));
+const Services = lazyPage(() => import('./pages/Services'));
+const LaborPage = lazyPage(() => import('./pages/Labor'));
+const Purchases = lazyPage(() => import('./pages/Purchases'));
+const Suppliers = lazyPage(() => import('./pages/Suppliers'));
+const Returns = lazyPage(() => import('./pages/Returns'));
+const WarrantyPage = lazyPage(() => import('./pages/Warranty'));
+const Expenses = lazyPage(() => import('./pages/Expenses'));
+const Staff = lazyPage(() => import('./pages/Staff'));
+const Reports = lazyPage(() => import('./pages/Reports'));
+const Analytics = lazyPage(() => import('./pages/Analytics'));
+const UsersPage = lazyPage(() => import('./pages/Users'));
+const SettingsPage = lazyPage(() => import('./pages/Settings'));
+const Help = lazyPage(() => import('./pages/Help'));
+const Privacy = lazyPage(() => import('./pages/Privacy'));
 
 function Fallback() {
   return (
