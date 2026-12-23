@@ -50,6 +50,9 @@ Offline copies are kept per web address. This repository has been deployed to mo
 (`autoworkshop-demo` and `auto-workshop-pos-production-v1-1-0`); steps 1-3 apply to **every** address people have
 used. Updating one does nothing for copies installed from another.
 
+In rare automated runs (2 observed) an open tab stayed on the old version while its worker was being replaced, and
+reloading it hung; the cause was not found. If a device shows this, close all of the app's tabs and reopen it.
+
 A device that never reconnects after step 1 keeps its old offline copy. No server-side change can reach it.
 
 ## Cost
@@ -76,8 +79,8 @@ hosts use one additional call per check. Prices as documented by Vercel in Decem
 ## Verification
 
 Run on 23 December 2026 in Chromium 158 against a local server that applies this repository's `vercel.json`, runs
-the real function, and can be switched to live, paused (503), stopped, hanging or failing. **Not run on Vercel
-itself, nor in Firefox or Safari.** Unit tests: `src/lib/__tests__/online.test.ts`.
+the real function, and can be switched to live, paused (503), stopped, hanging or failing. **The branch builds on
+Vercel, but its behaviour was not tested there, nor in Firefox or Safari.** Unit tests: `src/lib/__tests__/online.test.ts`.
 
 | # | Test | Result |
 | --- | --- | --- |
@@ -90,6 +93,7 @@ itself, nor in Firefox or Safari.** Unit tests: `src/lib/__tests__/online.test.t
 | 6 | App code available but no authorization; replayed old answer | Nothing mounted; stayed locked |
 | 7 | Upgrade from the previous build | Worker and caches gone, tab moved to the new build, records and session kept |
 | 8 | Forged session in localStorage / sessionStorage | Stayed locked |
+| – | Open dialog and printing while locked | Dialog hidden and restored afterwards; printed page contains no app content |
 | 9 | Three tabs | Each locked by itself |
 | 10 | Restored | Unlocked by itself with the open bill intact; refused sale not replayed |
 | 11 | Performance | First screen 187 ms vs 205 ms before on localhost; one server round trip is added to startup (268 ms with 80 ms latency). JavaScript 681 KB vs 683 KB. Lease check about 0.2 µs per database call |

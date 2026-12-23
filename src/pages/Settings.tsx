@@ -336,7 +336,7 @@ export default function Settings() {
             <div className="card-header"><h3>How notifications work</h3></div>
             <div className="card-body small flex-col gap-10" style={{ color: 'var(--text-soft)' }}>
               <p>Notifications are generated from real records — stock movements, invoices, job card transitions and warranty expiry. Nothing is pre-seeded, and the bell only shows events this workshop actually produced.</p>
-              <p>No email, SMS or push messages are sent. The tone is generated locally through the Web Audio API, so it works offline and no external audio file is fetched.</p>
+              <p>No email, SMS or push messages are sent. The tone is generated locally through the Web Audio API, so no external audio file is fetched.</p>
               <p>Use the bell in the top bar to review and mark notifications read.</p>
             </div>
           </Card>
@@ -606,7 +606,7 @@ function DataTab() {
         <BrandGlyph size={22} tone="dark" />
         <div>
           <b>Servixa — Auto Workshop POS</b>
-          <span>Version {APP_VERSION} · Local-only build · records never leave this browser</span>
+          <span>Version {APP_VERSION} · Online access required · records stay in this browser</span>
         </div>
       </div>
 
