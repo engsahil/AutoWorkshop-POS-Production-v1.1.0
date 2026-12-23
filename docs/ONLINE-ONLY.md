@@ -46,6 +46,10 @@ Browsers that visited an earlier build hold a complete offline copy. They only d
    offline build, with no online check.
 4. Pause whenever you like.
 
+Offline copies are kept per web address. This repository has been deployed to more than one Vercel project
+(`autoworkshop-demo` and `auto-workshop-pos-production-v1-1-0`); steps 1-3 apply to **every** address people have
+used. Updating one does nothing for copies installed from another.
+
 A device that never reconnects after step 1 keeps its old offline copy. No server-side change can reach it.
 
 ## Cost
