@@ -136,7 +136,7 @@ describe('POST /api/authorize', () => {
     method: 'POST', headers: { host }, body: JSON.stringify({ nonce: NONCE })
   }));
 
-  afterEach(() => { delete process.env.VERCEL_PROJECT_PRODUCTION_URL; });
+  afterEach(() => { vi.unstubAllEnvs(); });
 
   it('echoes the nonce and forbids caching', async () => {
     const res = await call();
@@ -152,7 +152,7 @@ describe('POST /api/authorize', () => {
   });
 
   it('on a preview host, follows the state of the production deployment', async () => {
-    process.env.VERCEL_PROJECT_PRODUCTION_URL = 'shop.example';
+    vi.stubEnv('VERCEL_PROJECT_PRODUCTION_URL', 'shop.example');
     const production = vi.fn(async () => new Response('ok'));
     setFetch(production);
     expect((await call('shop.example')).status).toBe(200);

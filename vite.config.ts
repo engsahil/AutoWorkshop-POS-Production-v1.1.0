@@ -3,12 +3,20 @@ import react from '@vitejs/plugin-react';
 import type { Connect, Plugin } from 'vite';
 import authorize from './api/authorize';
 
+/** The parts of Node's request used below; `@types/node` is not a dependency and may not be installed. */
+interface NodeRequest {
+  url?: string;
+  method?: string;
+  on(event: 'data' | 'end', listener: (chunk: unknown) => void): void;
+}
+
 /**
  * `vite dev` and `vite preview` do not run Vercel functions, and the app stays
  * locked without /api/authorize. Serve the real handler from both.
  */
 function localAuthorizeApi(): Plugin {
-  const serve: Connect.NextHandleFunction = (req, res, next) => {
+  const serve: Connect.NextHandleFunction = (incoming, res, next) => {
+    const req = incoming as unknown as NodeRequest;
     if (req.url?.split('?')[0] !== '/api/authorize') return next();
     let body = '';
     req.on('data', (chunk) => { body += chunk; });
