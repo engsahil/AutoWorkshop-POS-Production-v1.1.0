@@ -56,7 +56,7 @@ Test files: `money`, `sales`, `jobs`, `returns-shifts`, `backup-auth`, `auth`.
 11. Keyboard shortcuts respond (`Ctrl+K`, `Alt+1/2/3`)
 12. Backup export produces a 23,073-byte JSON file
 13. Print is invoked for the open invoice
-14. Offline reload still boots the app (PWA shell cached)
+14. Offline reload still boots the app (PWA shell cached) — *superseded: the app is online-only since December 2026, see `ONLINE-ONLY.md`*
 
 `CONSOLE ERRORS: []` · `FAILURES: []`
 

@@ -1,8 +1,8 @@
-/// <reference types="vite-plugin-pwa/client" />
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
-import { registerSW } from 'virtual:pwa-register';
+import { retireOfflineCaches, startOnlineMonitor } from './lib/online';
+import { OnlineGate } from './components/OnlineGate';
 import { AppProvider } from './state/AppContext';
 import App from './App';
 import './styles/theme.css';
@@ -11,14 +11,17 @@ import './styles/layout.css';
 import './styles/pages.css';
 import './styles/print.css';
 
-registerSW({ immediate: true });
+startOnlineMonitor();
+retireOfflineCaches();
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <BrowserRouter>
-      <AppProvider>
-        <App />
-      </AppProvider>
+      <OnlineGate>
+        <AppProvider>
+          <App />
+        </AppProvider>
+      </OnlineGate>
     </BrowserRouter>
   </React.StrictMode>
 );

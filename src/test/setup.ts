@@ -1,4 +1,10 @@
 import 'fake-indexeddb/auto';
+import authorize from '../../api/authorize';
+
+// Database access needs a server authorization. Tests get theirs from the real
+// handler; there is no test-only bypass in the app.
+globalThis.fetch = ((url: string, init: RequestInit) =>
+  authorize(new Request(new URL(url, 'http://localhost'), { method: init.method, body: init.body }))) as typeof fetch;
 
 // jsdom is not used: the modules under test are pure IndexedDB + WebCrypto.
 // Node 20 ships WebCrypto, so we only need the IndexedDB shim plus a minimal

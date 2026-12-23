@@ -7,7 +7,7 @@ export default function Privacy() {
     <LegalShell
       title="Privacy & Terms"
       kicker="Fixed policy document"
-      updated="Last reviewed 21 October 2026"
+      updated="Last reviewed 23 December 2026"
     >
       <div className="legal-toc">
         <div className="legal-toc-title">On this page</div>
@@ -27,7 +27,7 @@ export default function Privacy() {
 
       <LegalSection id="summary" title="1. Plain-language summary">
         <ul>
-          <li>This is a local-first workshop management app. Your workshop records are stored in this browser, on this device.</li>
+          <li>Your workshop records are stored in this browser, on this device.</li>
           <li>There is no online account, no cloud database and no analytics or advertising code in this build.</li>
           <li>Data leaves the device only when you export a backup or print a document.</li>
           <li>Passwords are stored as PBKDF2-derived hashes and are never included in exports.</li>
@@ -57,17 +57,18 @@ export default function Privacy() {
 
       <LegalSection id="where" title="3. Where data lives and what leaves the device">
         <p>
-          All records are stored in IndexedDB under this site’s origin, together with a service-worker cache that
-          holds the application shell, bundled fonts and images so the app opens offline. Session state is kept in
-          <code>sessionStorage</code>. Nothing is transmitted to any server: this build has no telemetry,
+          All records are stored in IndexedDB under this site’s origin. Session state is kept in
+          <code>localStorage</code>. While the app is open it asks its server every few seconds whether it may operate;
+          that request contains a random number and no workshop data, and like any web request it reaches the hosting
+          provider with your IP address. No records are transmitted: this build has no telemetry,
           no third-party analytics, no advertising SDK and no remote font or icon requests — fonts and icons are
           bundled with the application.
         </p>
         <p>
-          The only outbound transfers are the ones you initiate: downloading a backup file, printing, or saving a CSV
+          The only transfers of your records are the ones you initiate: downloading a backup file, printing, or saving a CSV
           export. If you deploy this project with the optional server boundary at <code>/api</code>, the operator of
           that deployment becomes responsible for the data sent to it; until such a backend is configured, those
-          endpoints return <code>501 Not Implemented</code> and the app continues to operate locally.
+          data endpoints return <code>501 Not Implemented</code>.
         </p>
         <p className="legal-note">
           Because storage is per-browser, the same database is not shared between devices, browsers or profiles.
@@ -139,8 +140,8 @@ export default function Privacy() {
           store unlawful content, or to misrepresent its local-only security model as server-grade protection.
         </p>
         <p>
-          The software is supplied without any service-level commitment. There is no hosted uptime guarantee because
-          there is no hosted service: availability depends on your device and browser.
+          The software is supplied without any service-level commitment. There is no uptime guarantee:
+          availability depends on your device, your connection and the deployment you use.
         </p>
       </LegalSection>
 

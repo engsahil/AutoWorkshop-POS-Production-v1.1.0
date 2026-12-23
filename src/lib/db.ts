@@ -15,6 +15,7 @@ import type {
   User, Vehicle, Warranty
 } from './types';
 import { DEFAULT_ROLES } from './types';
+import { requireOnline } from './online';
 
 export const DB_NAME = 'servixa';
 export const DB_VERSION = 2;
@@ -118,11 +119,21 @@ export async function resetDatabase(): Promise<void> {
   });
 }
 
-export function openDB(): Promise<IDBDatabase> {
+/**
+ * The only way into the database, for reads and writes alike. Local records do
+ * not entitle anyone to use the app: every caller needs a current server
+ * authorization, checked here at the moment of use.
+ */
+export async function openDB(): Promise<IDBDatabase> {
+  await requireOnline();
+  return connect();
+}
+
+function connect(): Promise<IDBDatabase> {
   if (dbPromise) return dbPromise;
   dbPromise = new Promise((resolve, reject) => {
     if (typeof indexedDB === 'undefined') {
-      reject(new Error('IndexedDB is not available in this browser. Servixa requires IndexedDB for offline storage.'));
+      reject(new Error('IndexedDB is not available in this browser. Servixa requires IndexedDB to store its records.'));
       return;
     }
     const req = indexedDB.open(DB_NAME, DB_VERSION);

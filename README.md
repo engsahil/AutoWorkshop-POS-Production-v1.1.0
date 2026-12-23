@@ -1,10 +1,11 @@
 # Servixa — Auto Workshop Management POS
 
-**Version 1.1.0** · Offline-first workshop management: POS billing, job cards, inventory, purchasing,
+**Version 1.1.0** · Online-only workshop management: POS billing, job cards, inventory, purchasing,
 returns, warranty, cash shifts, staff and reporting.
 
-Servixa runs entirely in the browser. Every record is stored in **IndexedDB on this device**; there is no
-account to create on a server, no telemetry, and no data leaves the machine unless you export a backup.
+Every record is stored in **IndexedDB on this device**, but the app only operates while its server is
+reachable and authorizes it (§4). There is no account to create on a server, no telemetry, and no record
+leaves the machine unless you export a backup.
 
 ---
 
@@ -45,9 +46,9 @@ branding. The owner account is always an administrator and cannot be disabled.
 
 ```bash
 npm run typecheck  # tsc --noEmit
-npm test           # vitest (60 tests over money, sales, jobs, returns, shifts, backup, auth)
-npm run build      # type-check + production bundle + PWA service worker
-npm run preview    # serve dist/ locally
+npm test           # vitest (money, sales, jobs, returns, shifts, backup, auth, online authorization)
+npm run build      # type-check + production bundle
+npm run preview    # serve dist/ and /api/authorize locally
 ```
 
 ### Windows
@@ -100,14 +101,16 @@ never mix with live books.
 
 ---
 
-## 4. Offline behaviour and limits
+## 4. Online-only operation and limits
 
-- The app is a PWA: after the first load the shell, fonts, artwork and chime are cached by a service
-  worker, so billing keeps working with no network.
+- The app works only while the server authorizes it. Each tab checks `POST /api/authorize` every 5 seconds;
+  10 seconds without a fresh answer locks it, and every database read and write is refused until the server
+  answers again. Pausing the deployment therefore stops all open tabs. No service worker, no offline cache.
+- Design, rollout steps, costs and limits: [`docs/ONLINE-ONLY.md`](docs/ONLINE-ONLY.md).
 - **No background sync.** Records stay on the device until you export a backup. Two devices do not share
   data, and clearing site data deletes the workshop unless you have an export.
 - Browsers may evict IndexedDB under storage pressure; use **Settings → Data → Download backup** regularly.
-- Printing uses the browser dialog — in a PWA "Save as PDF" gives an archival copy. Each document declares
+- Printing uses the browser dialog — "Save as PDF" gives an archival copy. Each document declares
   its own `@page` size (A4 with 12 mm margins, 80 mm/58 mm thermal with 3/2 mm margins) and the app shell,
   sidebar and dialogs are suppressed, so only the document reaches the sheet.
 
@@ -137,13 +140,14 @@ a single workshop workstation; do not treat it as multi-tenant or tamper-proof.
 
 ---
 
-## 7. `/api` is a refusal, not a service
+## 7. `/api` authorizes, but stores nothing
 
-There is **no backend, no database and no synchronization** in this release. The client keeps a `syncQueue`
-store in IndexedDB that stays unused; nothing ever uploads it.
+There is **no database and no synchronization** in this release. The server only decides whether the app may
+operate.
 
 | Endpoint | Behaviour |
 | --- | --- |
+| `POST /api/authorize` | `200 { authorized: true, nonce }`, never cached — see §4 |
 | `GET /api/health` | `200 { ok, mode: "local-only", syncConfigured: false }` |
 | `GET /api/sync` | `200 { available: false, mode: "local-only", message }` |
 | `POST /api/sync` | Always `501 SYNC_NOT_AVAILABLE`, `accepted: 0` — never acknowledges data |
@@ -158,8 +162,9 @@ backup* on the source device, then *Restore* on the target. See §5.
 
 ## 8. Deployment (Vercel)
 
-`vercel.json` is included: Vite framework preset, SPA rewrites that leave `/api` alone, immutable caching for
-`/assets`, no-cache for `sw.js`, and basic security headers.
+`vercel.json` is included: Vite framework preset, SPA rewrites that leave `/api` and `/assets` alone, immutable caching
+for `/assets`, `no-store` for the page and `sw.js`, and basic security headers. A plain static host is not
+enough: without `/api/authorize` the app stays locked.
 
 ```bash
 npm i -g vercel
@@ -167,7 +172,7 @@ vercel            # preview
 vercel --prod     # production
 ```
 
-No environment variables are required, and none are read at runtime — the app is a static bundle. Because data
+No environment variables are required. `VITE_HEARTBEAT_MS` is optional (see `.env.example`). Because data
 lives in the visitor's browser, two people opening the same deployed URL see two independent workshops; that
 is a property of local-only storage, not a bug.
 
@@ -183,14 +188,14 @@ src/
   components/   ui kit, charts, shell, POS billing, invoice detail, item picker, print templates
   pages/        21 modules + setup, login, help, privacy
   styles/       theme, ui, layout, pages, print  (Manrope + IBM Plex Mono, Lucide icons)
-api/            health.ts, sync.ts  (Edge functions; honest 501 stub)
+api/            health.ts, sync.ts  (Edge functions; honest 501 stub), authorize.ts
 public/         artwork, icons, notification chime
 ```
 
 ### Browser support
 
-Chromium, Firefox and Safari (desktop) plus Chromium-based Android and iOS Safari 16+. Requires IndexedDB,
-WebCrypto and service workers; private windows may block storage.
+Chromium, Firefox and Safari (desktop) plus Chromium-based Android and iOS Safari 16+. Requires IndexedDB
+and WebCrypto; private windows may block storage.
 
 ---
 

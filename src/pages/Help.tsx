@@ -19,7 +19,7 @@ export default function Help() {
           <li><a href="#formulas">Reporting formulas</a></li>
           <li><a href="#keys">Keyboard shortcuts</a></li>
           <li><a href="#printing">Printing documents</a></li>
-          <li><a href="#offline">Offline behaviour and limits</a></li>
+          <li><a href="#offline">Online access and limits</a></li>
           <li><a href="#backup">Backups and restore</a></li>
           <li><a href="#security">Security — what this build does and does not do</a></li>
           <li><a href="#roles">Roles and permissions</a></li>
@@ -212,17 +212,18 @@ export default function Help() {
         </ul>
       </LegalSection>
 
-      <LegalSection id="offline" title="8. Offline behaviour and limits">
+      <LegalSection id="offline" title="8. Online access and limits">
         <p>
-          This app is an installable progressive web app. After the first load the shell, fonts and images are cached,
-          so the app opens without a connection and all CRUD continues to work against the local database.
+          This app needs an active connection to its server. It confirms access every few seconds; if it cannot do so for
+          ten seconds the screen locks and nothing can be viewed or recorded. It unlocks by itself once access is confirmed,
+          with any open work still in place. Locking never deletes or changes your records.
         </p>
         <ul>
           <li>There is no background sync in this build. Anything you record stays on this device until you export a backup.</li>
           <li>Clearing site data, using private browsing, or changing browser profiles will hide or remove the database.</li>
           <li>Two tabs can both write; each transaction is serialised by IndexedDB, but the other tab will not refresh
             until it reloads or receives a change event.</li>
-          <li>This release has no server, database or synchronization. The <code>/api/sync</code> endpoint answers
+          <li>This release has no server database or synchronization. The <code>/api/sync</code> endpoint answers
             <code>501</code> by design and never acknowledges a record; move data between devices with a backup.</li>
         </ul>
       </LegalSection>

@@ -8,6 +8,8 @@ import type { AppNotification, AppSettings, Permission, PublicUser } from '../li
 import { DEFAULT_ROLES } from '../lib/types';
 import { primeAudio, playChime, playAlert } from '../lib/sound';
 import { onBump } from '../lib/bus';
+import { OnlineRequiredError, whenOnline } from '../lib/online';
+import { BootScreen } from '../components/BootScreen';
 import { CheckCircle2, Info, AlertTriangle, X } from 'lucide-react';
 
 type ToastKind = 'success' | 'error' | 'info';
@@ -71,16 +73,17 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [refreshNotifications]);
 
   useEffect(() => {
-    (async () => {
+    const boot = async (): Promise<void> => {
       try {
         await ensureInitialised();
         await refresh();
       } catch (err) {
+        if (err instanceof OnlineRequiredError) return whenOnline().then(boot);
         console.error('Boot failed', err);
-      } finally {
-        setReady(true);
       }
-    })();
+      setReady(true);
+    };
+    void boot();
   }, [refresh]);
 
   useEffect(() => {
@@ -177,20 +180,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     : null;
 
   if (!value) {
-    return (
-      <div className="boot-screen">
-        <div className="boot-mark">
-          <svg width="42" height="42" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-            <rect width="48" height="48" rx="12" fill="#38271D" />
-            <path d="M13 31.5 33.5 15" stroke="#B99A78" strokeWidth="3" strokeLinecap="round" />
-            <circle cx="32" cy="32" r="6.5" stroke="#F6F1E9" strokeWidth="2.6" />
-            <path d="M14 14h9l-4.5 7.5H14z" fill="#875B3E" />
-          </svg>
-        </div>
-        <div className="spinner" />
-        <p>Loading your workshop…</p>
-      </div>
-    );
+    return <BootScreen label="Loading your workshop…" />;
   }
 
   return (
